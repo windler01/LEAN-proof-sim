@@ -254,7 +254,7 @@
     });
 
     // Mention space-separated function calls whenever one appears
-    if (/\b(Nat\.lt_trans|sumTo|even_of_sq_even|Nat\.dvd_gcd|congrFun|instCountableSum|hR hR_count|f k k|f n n)\b/.test(blob)) {
+    if (/\b(lt_trans|Nat\.lt_trans|sumTo|even_of_sq_even|Nat\.dvd_gcd|congrFun|instCountableSum|hR hR_count|f k k|f n n)\b/.test(blob)) {
       found.add('juxtaposition');
     }
 

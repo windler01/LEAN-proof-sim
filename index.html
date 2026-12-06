@@ -195,7 +195,7 @@
             <span class="an-chip an-sym">∀</span>
             <span class="an-chip an-var">a b c</span>
             <span class="an-chip an-sym">:</span>
-            <span class="an-chip an-type">ℕ</span>
+            <span class="an-chip an-type">ℝ</span>
             <span class="an-chip an-sym">,</span>
             <span class="an-chip an-expr">(a &gt; b</span>
             <span class="an-chip an-sym">∧</span>
@@ -205,8 +205,8 @@
             <span class="an-chip an-sym">:= by</span>
           </div>
           <div class="anatomy-legend">
-            <div><code>:</code> means <strong>"claims / has type"</strong> (used for both variables <code>a b c : ℕ</code> and proofs <code>h : a &gt; b ∧ b &gt; c</code>)</div>
-            <div><code>∀ … : ℕ,</code> means <strong>"for every natural number …, it holds that …"</strong> (the comma <code>,</code> separates variables from the claim)</div>
+            <div><code>:</code> means <strong>"claims / has type"</strong> (used for both variables <code>a b c : ℝ</code> and proofs <code>h : a &gt; b ∧ b &gt; c</code>)</div>
+            <div><code>∀ … : ℝ,</code> means <strong>"for every real number …, it holds that …"</strong> (the comma <code>,</code> separates variables from the claim)</div>
             <div><code>∧</code> means <strong>"AND"</strong>, and <code>→</code> means <strong>"implies (if … then …)"</strong> — note: Lean also frequently writes the shorthand <code>A → B → C</code>, which groups right-to-left as <code>A → (B → C)</code> (equivalent to <code>(A ∧ B) → C</code>, <em>not</em> <code>(A → B) → C</code>!)</div>
             <div><code>:= by</code> means <strong>"is proved by the tactic steps indented below"</strong> (each step transforms the Infoview's <code>⊢</code> goal)</div>
           </div>

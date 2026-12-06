@@ -65,10 +65,11 @@ window.LEAN_VISUALS = (function () {
             </marker>
           </defs>
 
-          <!-- Main number line -->
+          <!-- Main real number line (extends in both directions) -->
           <line x1="28" y1="115" x2="392" y2="115" stroke="var(--border-strong)" stroke-width="2.5" stroke-linecap="round" />
+          <polygon points="28,110 16,115 28,120" fill="var(--border-strong)" />
           <polygon points="392,110 404,115 392,120" fill="var(--border-strong)" />
-          <text x="394" y="136" fill="var(--text-muted)" font-size="11" font-family="var(--font-mono)" text-anchor="end">ℕ →</text>
+          <text x="394" y="136" fill="var(--text-muted)" font-size="11" font-family="var(--font-mono)" text-anchor="end">ℝ →</text>
 
           <!-- Target arc (c -> a) above -->
           ${showTarget ? `
@@ -137,17 +138,17 @@ window.LEAN_VISUALS = (function () {
               <text x="${pt.x}" y="142" text-anchor="middle" font-size="14" font-family="var(--font-mono)"
                 font-weight="700" fill="var(--text-primary)">${pt.label}</text>
               <text x="${pt.x}" y="158" text-anchor="middle" font-size="10"
-                fill="var(--text-muted)">${showTarget ? pt.sub : ': ℕ'}</text>
+                fill="var(--text-muted)">${showTarget ? pt.sub : ': ℝ'}</text>
             </g>
           `).join('')}
         </svg>
         <p class="viz-caption">
-          ${stage === 0 ? 'Once we `intro a b c`, Lean fixes three arbitrary points on ℕ.' :
-            stage === 1 ? 'Variables `a, b, c : ℕ` exist, but we don\'t know their order yet.' :
+          ${stage === 0 ? 'Once we `intro a b c`, Lean fixes three arbitrary points on the real line ℝ.' :
+            stage === 1 ? 'Variables `a, b, c : ℝ` exist, but we don\'t know their order yet.' :
             stage === 2 ? 'Hypothesis `h` holds BOTH `a > b` and `b > c` packed inside one `∧` bundle—next we unpack it!' :
             stage === 3 ? '`rcases h with ⟨h₁, h₂⟩` unpacks the bundle into two usable ordered hops `c < b` and `b < a`.' :
-            stage === 4 ? 'Unfolding `a > c` to `c < a` aligns the goal direction with `Nat.lt_trans`.' :
-            stage === 5 ? 'Backward reasoning! `apply Nat.lt_trans h₂` already bridges `c → b`, leaving only `b → a`.' :
+            stage === 4 ? 'Unfolding `a > c` to `c < a` aligns the goal direction with `lt_trans`.' :
+            stage === 5 ? 'Backward reasoning! `apply lt_trans h₂` already bridges `c → b`, leaving only `b → a`.' :
             'Both hops snap together (`h₂` then `h₁`): Lean\'s kernel certifies `a > c`!'}
         </p>
       </div>
