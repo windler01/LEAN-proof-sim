@@ -27,17 +27,19 @@ window.LEAN_VISUALS = (function () {
   }
 
   /* --------------------------------------------------------------------------
-   * 1. TRANSITIVITY NUMBER LINE (a > b ∧ b > c → a > c)
+   * 1. TRANSITIVITY NUMBER LINE ((a > b ∧ b > c) → a > c)
    * -------------------------------------------------------------------------- */
   function renderTransitivity(container, stage) {
     const showPoints = stage >= 1;
-    const showHyps = stage >= 2;
-    const unfoldTarget = stage >= 3;
-    const usedH2 = stage >= 4;
-    const solved = stage >= 5;
+    const hasBundledH = stage === 2;
+    const showUnpackedHyps = stage >= 3;
+    const showTarget = stage >= 2;
+    const unfoldTarget = stage >= 4;
+    const usedH2 = stage >= 5;
+    const solved = stage >= 6;
 
     const targetLabel = unfoldTarget ? 'Goal: c < a' : 'Goal: a > c';
-    const remainingLabel = usedH2 && !solved ? 'Remaining goal: b < a' : targetLabel;
+    const remainingLabel = usedH2 && !solved ? 'Remaining goal: b < a' : hasBundledH ? 'Bundled h : a > b ∧ b > c' : targetLabel;
 
     container.innerHTML = `
       <div class="viz-card">
@@ -69,7 +71,7 @@ window.LEAN_VISUALS = (function () {
           <text x="394" y="136" fill="var(--text-muted)" font-size="11" font-family="var(--font-mono)" text-anchor="end">ℕ →</text>
 
           <!-- Target arc (c -> a) above -->
-          ${showHyps ? `
+          ${showTarget ? `
             <path d="M 88 104 Q 210 14 332 104"
               fill="none"
               stroke="${solved ? 'var(--accent-green)' : 'var(--accent-amber)'}"
@@ -85,8 +87,18 @@ window.LEAN_VISUALS = (function () {
             </text>
           ` : ''}
 
+          <!-- Bundled ∧ hypothesis box before rcases unpacking -->
+          ${hasBundledH ? `
+            <rect x="92" y="65" width="236" height="28" rx="8"
+              fill="var(--bg-purple-soft)" stroke="var(--accent-purple)" stroke-width="1.6" stroke-dasharray="4 3" />
+            <text x="210" y="83" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)"
+              fill="var(--accent-purple)" font-weight="700">
+              📦 h : (a &gt; b  ∧  b &gt; c)  — unpack!
+            </text>
+          ` : ''}
+
           <!-- Hypothesis h2: c < b -->
-          ${showHyps ? `
+          ${showUnpackedHyps ? `
             <path d="M 92 107 Q 150 64 202 107"
               fill="none"
               stroke="${usedH2 ? 'var(--accent-green)' : 'var(--accent-blue)'}"
@@ -99,7 +111,7 @@ window.LEAN_VISUALS = (function () {
           ` : ''}
 
           <!-- Hypothesis h1: b < a -->
-          ${showHyps ? `
+          ${showUnpackedHyps ? `
             <path d="M 218 107 Q 274 64 328 107"
               fill="none"
               stroke="${solved ? 'var(--accent-green)' : usedH2 ? 'var(--accent-amber)' : 'var(--accent-purple)'}"
@@ -125,16 +137,17 @@ window.LEAN_VISUALS = (function () {
               <text x="${pt.x}" y="142" text-anchor="middle" font-size="14" font-family="var(--font-mono)"
                 font-weight="700" fill="var(--text-primary)">${pt.label}</text>
               <text x="${pt.x}" y="158" text-anchor="middle" font-size="10"
-                fill="var(--text-muted)">${showHyps ? pt.sub : ': ℕ'}</text>
+                fill="var(--text-muted)">${showTarget ? pt.sub : ': ℕ'}</text>
             </g>
           `).join('')}
         </svg>
         <p class="viz-caption">
           ${stage === 0 ? 'Once we `intro a b c`, Lean fixes three arbitrary points on ℕ.' :
             stage === 1 ? 'Variables `a, b, c : ℕ` exist, but we don\'t know their order yet.' :
-            stage === 2 ? 'Hypotheses `h₁` and `h₂` establish the two ordered hops `c < b` and `b < a`.' :
-            stage === 3 ? 'Unfolding `a > c` to `c < a` aligns the goal direction with `Nat.lt_trans`.' :
-            stage === 4 ? 'Backward reasoning! `apply Nat.lt_trans h₂` already bridges `c → b`, leaving only `b → a`.' :
+            stage === 2 ? 'Hypothesis `h` holds BOTH `a > b` and `b > c` packed inside one `∧` bundle—next we unpack it!' :
+            stage === 3 ? '`rcases h with ⟨h₁, h₂⟩` unpacks the bundle into two usable ordered hops `c < b` and `b < a`.' :
+            stage === 4 ? 'Unfolding `a > c` to `c < a` aligns the goal direction with `Nat.lt_trans`.' :
+            stage === 5 ? 'Backward reasoning! `apply Nat.lt_trans h₂` already bridges `c → b`, leaving only `b → a`.' :
             'Both hops snap together (`h₂` then `h₁`): Lean\'s kernel certifies `a > c`!'}
         </p>
       </div>

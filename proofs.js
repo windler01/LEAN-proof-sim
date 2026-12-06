@@ -53,8 +53,8 @@ window.LEAN_SYNTAX_DICT = [
     category: 'Punctuation & Syntax',
     short: 'In logic: "if … then …". In types: "a function taking … and returning …".',
     detail:
-      'In Lean, `A → B → C` chains right-to-left (`A → (B → C)`) and reads: "if `A`, then if `B`, then `C`" (equivalently: "if both `A` and `B`, then `C`"). For data types, `ℕ → Bool` means "a function taking a natural number and returning a boolean." Lean uses the SAME arrow `→` for both because proving `A → B` literally IS writing a function that converts a proof of `A` into a proof of `B`!',
-    example: 'a > b → b > c → a > c   |   sumTo : ℕ → ℕ'
+      'In `(a > b ∧ b > c) → a > c`, `→` means "implies". Bonus Lean idiom (currying): you\'ll also often see `A → B → C`, which groups RIGHT-to-left as `A → (B → C)` — equivalent to `(A ∧ B) → C`, NOT `(A → B) → C`! For data types, `ℕ → Bool` means "a function taking a natural number and returning a boolean."',
+    example: '(a > b ∧ b > c) → a > c   |   sumTo : ℕ → ℕ'
   },
   {
     key: 'fatarrow',
@@ -319,18 +319,18 @@ window.LEAN_GLOSSARY = window.LEAN_SYNTAX_DICT;
 
 window.LEAN_PROOFS = [
   /* ==========================================================================
-   * LEVEL 1: TRANSITIVITY OF > (a > b ∧ b > c → a > c)
+   * LEVEL 1: TRANSITIVITY OF > ((a > b ∧ b > c) → a > c)
    * ========================================================================== */
   {
     id: 'transitivity',
     level: 1,
     shortTitle: '1. Transitivity',
     title: 'Transitivity of Greater-Than',
-    subtitle: 'If a > b and b > c, then a > c',
+    subtitle: 'If (a > b AND b > c), then a > c',
     difficulty: 'Beginner',
-    concepts: ['∀ & →', 'Colon (:)', 'Comma (,)', 'intro', 'apply', 'exact'],
+    concepts: ['∀ & ∧ & →', 'Colon (:)', 'Comma (,)', 'intro', 'rcases', 'apply', 'exact'],
     overview:
-      'Every Lean proof is an interactive dialogue with a type-checker. Start here to learn Lean\'s core punctuation (`:`, `,`, `→`, `:= by`, `⊢`), see how hypotheses move from the Goal into your Local Context, and watch backward reasoning (`apply`) shrink the goal until it matches a hypothesis you already hold.',
+      'Every Lean proof is an interactive dialogue with a type-checker. Start here to learn Lean\'s core punctuation (`:`, `,`, `∧`, `→`, `:= by`, `⊢`), see how hypotheses move from the Goal into your Local Context, unpack an `∧` bundle with `rcases`, and watch backward reasoning (`apply`) close the proof.',
     preamble: [
       '-- Goal: prove that `>` is transitive on natural numbers (ℕ).',
       '-- In Lean, `a > b` is syntactic sugar for `b < a`.'
@@ -339,25 +339,25 @@ window.LEAN_PROOFS = [
       '-- SYNTAX AGENDA (hover any symbol in the code or Infoview for details!):',
       '--   `:`     means "has type" / "claims that"  (e.g., `a b c : ℕ` = natural numbers)',
       '--   `∀`     means "for all";  `,` separates the variables from the claim that follows',
-      '--   `→`     means "implies" ("if … then …"), chaining right-to-left: A → (B → C)',
+      '--   `∧`     means "AND";  `→` means "implies" ("if … then …")',
       '--   `:= by` means "is proved by the tactic steps indented below"'
     ],
-    declaration: 'theorem gt_trans_demo : ∀ a b c : ℕ, a > b → b > c → a > c := by',
+    declaration: 'theorem gt_trans_demo : ∀ a b c : ℕ, (a > b ∧ b > c) → a > c := by',
     steps: [
       {
         code: null,
         title: 'Initial Goal State',
         concept: 'Reading the Infoview',
         explanation:
-          'We just entered tactic mode (`:= by`). Nothing is in our local context yet—Lean hands us the entire theorem statement right after the turnstile `⊢` as our single open goal. Notice how `∀ a b c : ℕ,` declares three natural numbers, and the comma `,` separates them from the chain of implications `a > b → b > c → a > c`.',
+          'We just entered tactic mode (`:= by`). Nothing is in our local context yet—Lean hands us the entire theorem statement right after the turnstile `⊢` as our single open goal. Notice how `∀ a b c : ℕ,` declares three natural numbers, `,` separates them from the claim, and `(a > b ∧ b > c) → a > c` reads literally as "if `a > b` AND `b > c`, then `a > c`."',
         kernelCheck:
-          'Lean parsed the theorem signature and verified that `a > b`, `b > c`, and `a > c` are well-typed propositions (`Prop`).',
+          'Lean parsed the theorem signature and verified that `a > b ∧ b > c` and `a > c` are well-typed propositions (`Prop`).',
         goals: [
           {
             label: null,
             context: [],
-            target: '∀ a b c : ℕ, a > b → b > c → a > c',
-            english: 'For every natural number a, b, and c: if a > b, and if b > c, then a > c.'
+            target: '∀ a b c : ℕ, (a > b ∧ b > c) → a > c',
+            english: 'For every natural number a, b, and c: if BOTH a > b AND b > c hold, then a > c.'
           }
         ],
         visual: { type: 'transitivity', stage: 0 }
@@ -383,7 +383,7 @@ window.LEAN_PROOFS = [
           },
           {
             code: '  apply Nat.lt_trans',
-            error: "tactic 'apply' failed: failed to unify `?a < ?c` with `∀ a b c : ℕ, a > b → b > c → a > c`.\nIntroduce the variables and hypotheses first."
+            error: "tactic 'apply' failed: failed to unify `?a < ?c` with `∀ a b c : ℕ, (a > b ∧ b > c) → a > c`.\nIntroduce the variables and hypothesis first."
           }
         ],
         goals: [
@@ -392,30 +392,63 @@ window.LEAN_PROOFS = [
             context: [
               { name: 'a b c', type: 'ℕ', kind: 'var', status: 'new' }
             ],
-            target: 'a > b → b > c → a > c',
-            english: 'If a > b, and if b > c, then a > c.'
+            target: '(a > b ∧ b > c) → a > c',
+            english: 'If both a > b AND b > c hold, then a > c.'
           }
         ],
         visual: { type: 'transitivity', stage: 1 }
       },
       {
-        code: '  intro h₁ h₂',
-        accepts: ['intro h₁ h₂', 'intro h1 h2', 'intros h₁ h₂', 'intros h1 h2'],
-        title: 'Assume the Hypotheses',
+        code: '  intro h',
+        accepts: ['intro h', 'intros h'],
+        title: 'Assume the Combined `∧` Hypothesis',
         concept: 'Curry-Howard: Proofs as Values',
         explanation:
-          'To prove `P → Q`, assume `P` is true and prove `Q`. Notice how `h₁ : a > b` uses the EXACT SAME colon `:` as `a b c : ℕ`! In Lean, a hypothesis is literally a named value whose *type* is the mathematical claim.',
+          'To prove `P → Q`, assume `P` is true and prove `Q`. Notice how `h : a > b ∧ b > c` uses the EXACT SAME colon `:` as `a b c : ℕ`! Right now, BOTH inequalities are bundled together inside a single hypothesis `h`.',
         kernelCheck:
-          'Moved both premises (`a > b` and `b > c`) into the local context as typed terms `h₁` and `h₂`. Only `a > c` remains to prove.',
-        hint: 'Bring the two premises `a > b` and `b > c` into your local context as `h₁` and `h₂`.',
+          'Moved premise `a > b ∧ b > c` into the local context as typed term `h`. Only `a > c` remains to prove.',
+        hint: 'Bring the premise `(a > b ∧ b > c)` into your local context as `h` using `intro h`.',
         distractors: [
           {
-            code: '  induction a',
-            error: "Wait! Induction works, but it splits into unnecessary base/step cases. The goal starts with implications `→`—use `intro` to assume the hypotheses directly!"
+            code: '  intro h₁ h₂',
+            error: "tactic 'intro' failed: there is only ONE implication arrow `→` here, so `intro` only introduces one bundled hypothesis `h : a > b ∧ b > c`.\n(Next step, we'll unpack `h` into `h₁` and `h₂` with `rcases`!)"
           },
           {
             code: '  change c < a',
-            error: "tactic 'change' failed: `a > b → b > c → a > c` is not definitionally equal to `c < a`.\nYou haven't introduced `h₁` and `h₂` yet."
+            error: "tactic 'change' failed: `(a > b ∧ b > c) → a > c` is not definitionally equal to `c < a`.\nYou haven't introduced `h` yet."
+          }
+        ],
+        goals: [
+          {
+            label: null,
+            context: [
+              { name: 'a b c', type: 'ℕ', kind: 'var', status: 'normal' },
+              { name: 'h', type: 'a > b ∧ b > c', kind: 'hyp', status: 'new' }
+            ],
+            target: 'a > c',
+            english: 'Given the combined fact `h` (both a > b and b > c), prove that a > c.'
+          }
+        ],
+        visual: { type: 'transitivity', stage: 2 }
+      },
+      {
+        code: '  rcases h with ⟨h₁, h₂⟩',
+        accepts: ['rcases h with ⟨h₁, h₂⟩', 'rcases h with <h1, h2>', 'rcases h with ⟨h1, h2⟩'],
+        title: 'Unpack `∧` into Separate Hypotheses `h₁` & `h₂`',
+        concept: 'Destructuring `∧` (`rcases`)',
+        explanation:
+          '`rcases h with ⟨h₁, h₂⟩` cracks open the `∧` bundle into two independent hypotheses: `h₁ : a > b` and `h₂ : b > c`! *(Pro tip: this extra unpacking step is why seasoned Lean authors often write the curried shorthand `a > b → b > c → a > c`, which groups right-to-left as `a > b → (b > c → a > c)` and skips `rcases`!)*',
+        kernelCheck:
+          'Destructured conjunction `h : a > b ∧ b > c` into `h₁ : a > b` and `h₂ : b > c`.',
+        hint: 'Split `h : a > b ∧ b > c` into two separate facts `h₁` and `h₂` using `rcases h with ⟨h₁, h₂⟩`.',
+        distractors: [
+          {
+            code: '  apply Nat.lt_trans h',
+            error: "type mismatch:\n  `h` has type `a > b ∧ b > c` (a bundled conjunction), whereas `Nat.lt_trans` expects a single inequality like `c < b`.\nUnpack `h` with `rcases h with ⟨h₁, h₂⟩` first!"
+          },
+          {
+            code: '  exact h',
+            error: "type mismatch:\n  `h` proves `a > b ∧ b > c`, not `a > c`."
           }
         ],
         goals: [
@@ -427,10 +460,10 @@ window.LEAN_PROOFS = [
               { name: 'h₂', type: 'b > c', kind: 'hyp', status: 'new' }
             ],
             target: 'a > c',
-            english: 'Given a > b and b > c, prove that a > c.'
+            english: 'Given separate hypotheses h₁ (a > b) and h₂ (b > c), prove that a > c.'
           }
         ],
-        visual: { type: 'transitivity', stage: 2 }
+        visual: { type: 'transitivity', stage: 3 }
       },
       {
         code: '  change c < a',
@@ -465,7 +498,7 @@ window.LEAN_PROOFS = [
             english: 'Prove that c is strictly less than a (definitionally identical to a > c).'
           }
         ],
-        visual: { type: 'transitivity', stage: 3 }
+        visual: { type: 'transitivity', stage: 4 }
       },
       {
         code: '  apply Nat.lt_trans h₂',
@@ -500,7 +533,7 @@ window.LEAN_PROOFS = [
             english: 'Now we only need to prove b < a (and h₁ already says a > b!).'
           }
         ],
-        visual: { type: 'transitivity', stage: 4 }
+        visual: { type: 'transitivity', stage: 5 }
       },
       {
         code: '  exact h₁',
@@ -523,7 +556,7 @@ window.LEAN_PROOFS = [
           }
         ],
         goals: [],
-        visual: { type: 'transitivity', stage: 5 }
+        visual: { type: 'transitivity', stage: 6 }
       }
     ]
   },
