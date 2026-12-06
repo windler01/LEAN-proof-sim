@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lean 4 Proof Intuition Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Header & Proof Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">∀</div>
+      <div class="brand-text">
+        <h1>Lean 4 Proof Simulator</h1>
+        <span class="brand-sub">Interactive Tactic State &amp; Intuition Workbench</span>
+      </div>
+    </div>
+
+    <nav class="proof-tabs" id="proof-tabs" aria-label="Proof examples">
+      <!-- Populated by app.js -->
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="mode-switch" role="group" aria-label="Interaction mode">
+        <button type="button" class="mode-btn active" id="mode-guided" data-mode="guided" title="Step through or click any line to inspect Lean's Infoview">
+          Guided
+        </button>
+        <button type="button" class="mode-btn" id="mode-practice" data-mode="practice" title="Choose or type the next tactic yourself with live Lean error feedback">
+          Prove It Yourself
+        </button>
+      </div>
+      <button type="button" class="icon-btn" id="open-glossary" title="Open Lean 4 symbol & tactic glossary">
+        ? Glossary
+      </button>
+      <button type="button" class="icon-btn" id="toggle-theme" title="Toggle Dark / Light theme" aria-label="Toggle theme">
+        ☀
+      </button>
+    </div>
+  </header>
+
+  <!-- Proof Overview Strip -->
+  <section class="proof-banner" id="proof-banner">
+    <div class="banner-left">
+      <div class="banner-title-row">
+        <span class="difficulty-pill" id="banner-difficulty"></span>
+        <h2 id="banner-title"></h2>
+        <span class="banner-subtitle" id="banner-subtitle"></span>
+      </div>
+      <p class="banner-overview" id="banner-overview"></p>
+    </div>
+    <div class="banner-concepts" id="banner-concepts"></div>
+  </section>
+
+  <!-- Main 3-Pane Lean Workbench -->
+  <main class="workbench">
+    <!-- PANE 1: Lean 4 Code Editor / Proof Builder -->
+    <section class="pane pane-editor" aria-label="Lean 4 Source Editor">
+      <div class="pane-header">
+        <div class="pane-title">
+          <span class="pane-dot dot-blue"></span>
+          <span id="editor-filename">Proof.lean</span>
+        </div>
+        <div class="pane-header-right">
+          <button type="button" class="mini-toggle active" id="toggle-comments" title="Show or hide beginner syntax guide comments inside the Lean file">
+            💬 Comments: ON
+          </button>
+          <span class="pane-hint" id="editor-hint">Click any line to inspect state</span>
+        </div>
+      </div>
+
+      <div class="editor-scroll" id="editor-content">
+        <!-- Populated by app.js -->
+      </div>
+
+      <!-- Prove-It-Yourself Interactive Composer (shown only in practice mode) -->
+      <div class="practice-panel hidden" id="practice-panel">
+        <div class="practice-header">
+          <span class="practice-prompt">Choose or type the next Lean tactic:</span>
+          <button type="button" class="btn-link" id="practice-hint-btn">Show Hint</button>
+        </div>
+        <div class="practice-hint-box hidden" id="practice-hint-box"></div>
+        <div class="tactic-choices" id="tactic-choices">
+          <!-- Populated by app.js -->
+        </div>
+        <form class="tactic-input-row" id="tactic-form" autocomplete="off">
+          <span class="tactic-prompt-caret">&gt;</span>
+          <input type="text" id="tactic-input" placeholder="Or type a tactic (e.g. intro a b c) and press Enter…" />
+          <button type="submit" class="btn-primary-sm">Run</button>
+        </form>
+        <div class="lean-diagnostic hidden" id="lean-diagnostic" role="alert">
+          <!-- Lean-style compiler error feedback -->
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE 2: Live Lean 4 Infoview (Tactic State) -->
+    <section class="pane pane-infoview" aria-label="Lean 4 Infoview">
+      <div class="pane-header">
+        <div class="pane-title">
+          <span class="pane-dot dot-green"></span>
+          <span>Lean Infoview</span>
+        </div>
+        <span class="goal-counter" id="goal-counter">1 goal</span>
+      </div>
+
+      <div class="infoview-scroll" id="infoview-content">
+        <!-- Populated by app.js -->
+      </div>
+
+      <!-- Live Context-Aware Syntax Decoder (Middle Window Bottom Panel) -->
+      <div class="syntax-decoder" id="syntax-decoder">
+        <div class="decoder-header">
+          <div class="decoder-title-group">
+            <span class="decoder-icon">🔎</span>
+            <span class="decoder-title">Syntax Decoder</span>
+            <span class="decoder-sub" id="decoder-sub">Symbols visible right now — hover any symbol above too!</span>
+          </div>
+          <div class="decoder-scope" role="group" aria-label="Syntax decoder filter">
+            <button type="button" class="scope-btn active" id="decoder-scope-step" data-scope="step">In This Step</button>
+            <button type="button" class="scope-btn" id="decoder-scope-all" data-scope="all">All Syntax</button>
+          </div>
+        </div>
+        <div class="decoder-list" id="decoder-list">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE 3: Intuition & Live Visual Companion -->
+    <section class="pane pane-intuition" aria-label="Intuition and Visualization">
+      <div class="pane-header">
+        <div class="pane-title">
+          <span class="pane-dot dot-purple"></span>
+          <span>Intuition &amp; Visual</span>
+        </div>
+        <span class="concept-badge" id="step-concept-badge"></span>
+      </div>
+
+      <div class="intuition-scroll">
+        <div class="narration-card" id="narration-card">
+          <h3 class="step-heading" id="step-title"></h3>
+          <p class="step-explanation" id="step-explanation"></p>
+          <div class="kernel-box">
+            <div class="kernel-label">⚙ What Lean's kernel checked</div>
+            <p class="kernel-text" id="step-kernel"></p>
+          </div>
+        </div>
+
+        <div id="visual-container">
+          <!-- Populated by visuals.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer Stepper Bar -->
+  <footer class="stepper-bar">
+    <div class="stepper-controls">
+      <button type="button" class="btn-nav" id="btn-reset" title="Restart current proof">↺ Reset</button>
+      <button type="button" class="btn-nav" id="btn-prev" title="Previous step (Left arrow)">← Prev</button>
+      <button type="button" class="btn-nav btn-next" id="btn-next" title="Next step (Right arrow)">Next →</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="progress-label" id="progress-label">Step 0 / 5</span>
+    </div>
+
+    <div class="stepper-right">
+      <span class="kbd-hint">Use <kbd>←</kbd> <kbd>→</kbd> keys to step</span>
+      <button type="button" class="btn-nav btn-next-proof hidden" id="btn-next-proof">Next Proof →</button>
+    </div>
+  </footer>
+
+  <!-- Glossary Modal -->
+  <div class="modal-backdrop hidden" id="glossary-modal" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="glossary-title">Lean 4 Syntax &amp; Symbol Guide</h2>
+          <p class="modal-sub">Every punctuation mark, number set, logical symbol, and tactic used across these proofs.</p>
+        </div>
+        <button type="button" class="icon-btn" id="close-glossary" aria-label="Close glossary">✕</button>
+      </div>
+      <div class="modal-scroll">
+        <div class="anatomy-card">
+          <div class="anatomy-title">Anatomy of a Lean 4 Theorem — Read Left to Right</div>
+          <div class="anatomy-code">
+            <span class="an-chip an-kw">theorem</span>
+            <span class="an-chip an-name">gt_trans</span>
+            <span class="an-chip an-sym">:</span>
+            <span class="an-chip an-sym">∀</span>
+            <span class="an-chip an-var">a b c</span>
+            <span class="an-chip an-sym">:</span>
+            <span class="an-chip an-type">ℕ</span>
+            <span class="an-chip an-sym">,</span>
+            <span class="an-chip an-expr">a &gt; b</span>
+            <span class="an-chip an-sym">→</span>
+            <span class="an-chip an-expr">b &gt; c</span>
+            <span class="an-chip an-sym">→</span>
+            <span class="an-chip an-expr">a &gt; c</span>
+            <span class="an-chip an-sym">:= by</span>
+          </div>
+          <div class="anatomy-legend">
+            <div><code>:</code> means <strong>"claims / has type"</strong> (used for both variables <code>a b c : ℕ</code> and proofs <code>h₁ : a &gt; b</code>)</div>
+            <div><code>∀ … : ℕ,</code> means <strong>"for every natural number …, it holds that …"</strong> (the comma <code>,</code> separates variables from the claim)</div>
+            <div><code>A → B → C</code> means <strong>"if A, then if B, then C"</strong> (also used for function types like <code>ℕ → Bool</code>)</div>
+            <div><code>:= by</code> means <strong>"is proved by the tactic steps indented below"</strong> (each step transforms the Infoview's <code>⊢</code> goal)</div>
+          </div>
+        </div>
+        <div class="glossary-sections" id="glossary-grid">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Interactive Symbol Tooltip -->
+  <div class="symbol-tooltip hidden" id="symbol-tooltip" role="tooltip">
+    <div class="tt-head">
+      <span class="tt-sym" id="tt-sym"></span>
+      <span class="tt-name" id="tt-name"></span>
+      <span class="tt-cat" id="tt-cat"></span>
+    </div>
+    <p class="tt-detail" id="tt-detail"></p>
+    <div class="tt-example" id="tt-example"></div>
+  </div>
+
+  <!-- Classic script tags for full file:// offline compatibility -->
+  <script src="proofs.js"></script>
+  <script src="visuals.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
