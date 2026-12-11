@@ -103,31 +103,48 @@
     return html;
   }
 
-  const KEYWORDS = new Set(['theorem', 'lemma', 'def', 'by', 'with', 'fun', 'let', 'at', 'in', 'match', 'end']);
+  const KEYWORD_SYM_KEY = {
+    theorem: 'theorem',
+    lemma: 'lemma',
+    def: 'def',
+    by: 'by',
+    with: 'with',
+    fun: 'fun',
+    let: 'let',
+    at: 'at'
+  };
+  const KEYWORDS = new Set([...Object.keys(KEYWORD_SYM_KEY), 'in', 'match', 'end']);
   const TACTIC_MAP = {
     intro: 'intro',
     intros: 'intro',
-    rintro: 'intro',
-    change: 'apply',
+    rintro: 'rintro',
+    change: 'change',
     apply: 'apply',
-    exact: 'apply',
+    exact: 'exact',
     induction: 'induction',
-    rfl: 'automation',
-    ring: 'automation',
-    omega: 'automation',
-    decide: 'automation',
-    simp: 'rw',
-    only: 'rw',
+    rfl: 'rfl',
+    ring: 'ring',
+    omega: 'omega',
+    decide: 'decide',
+    simp: 'simp',
+    only: 'only',
     rw: 'rw',
-    dsimp: 'rw',
+    dsimp: 'dsimp',
     have: 'have',
-    rcases: 'have',
-    cases: 'have',
-    contradiction: 'automation',
-    calc: 'rw'
+    rcases: 'rcases',
+    cases: 'cases',
+    contradiction: 'contradiction'
   };
-  const TYPE_WORDS = new Set(['Nat', 'Bool', 'False', 'True', 'Countable', 'Irrational', 'Function', 'Surjective', 'Prop']);
-  const TYPE_SYM_KEY = { Nat: 'Nat', Bool: 'Bool', False: 'False' };
+  const TYPE_SYM_KEY = {
+    Nat: 'Nat',
+    Bool: 'Bool',
+    False: 'False',
+    Countable: 'Countable',
+    Irrational: 'Irrational',
+    Function: 'Function',
+    Surjective: 'Surjective'
+  };
+  const TYPE_WORDS = new Set([...Object.keys(TYPE_SYM_KEY), 'True', 'Prop']);
   const OP_SYM_KEY = {
     ':=': 'coloneq',
     '=>': 'fatarrow',
@@ -182,8 +199,7 @@
         const cls = tok === 'ℕ' || tok === 'ℚ' || tok === 'ℝ' ? 'tok-type' : 'tok-sym';
         out += wrapToken(tok, cls, OP_SYM_KEY[tok]);
       } else if (KEYWORDS.has(tok)) {
-        const symKey = tok === 'let' ? 'have' : tok === 'by' ? 'coloneq' : null;
-        out += wrapToken(tok, 'tok-kw', symKey);
+        out += wrapToken(tok, 'tok-kw', KEYWORD_SYM_KEY[tok] || null);
       } else if (TACTIC_MAP[tok]) {
         out += wrapToken(tok, 'tok-tactic', TACTIC_MAP[tok]);
       } else if (TYPE_WORDS.has(tok)) {
@@ -258,14 +274,27 @@
       found.add('juxtaposition');
     }
 
-    // Also include active tactic from current step if any
+    // Include active tactic(s) and key keywords from current step if any
     if (step.code) {
       Object.keys(TACTIC_MAP).forEach((t) => {
         if (new RegExp(`\\b${t}\\b`).test(step.code)) {
           found.add(TACTIC_MAP[t]);
         }
       });
+      ['let', 'fun', 'at', 'with'].forEach((kw) => {
+        if (new RegExp(`\\b${kw}\\b`).test(step.code)) {
+          found.add(KEYWORD_SYM_KEY[kw]);
+        }
+      });
+    } else {
+      // On Step 0, explain `by` alongside `:=`
+      if (/\bby\b/.test(blob)) found.add('by');
     }
+
+    // Also include Countable / Irrational / Surjective when present
+    ['Countable', 'Irrational', 'Surjective'].forEach((tw) => {
+      if (new RegExp(`\\b${tw}\\b`).test(blob)) found.add(tw);
+    });
 
     return Array.from(found)
       .map((k) => SYNTAX_BY_KEY[k])
@@ -761,7 +790,7 @@
   }
 
   function renderGlossary() {
-    const categories = ['Punctuation & Syntax', 'Number Sets & Types', 'Logic & Math', 'Tactics'];
+    const categories = ['Punctuation & Syntax', 'Keywords', 'Number Sets & Types', 'Logic & Math', 'Tactics'];
     el.glossaryGrid.innerHTML = categories
       .map((cat) => {
         const items = SYNTAX_DICT.filter((g) => g.category === cat);

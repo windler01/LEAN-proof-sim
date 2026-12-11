@@ -23,8 +23,8 @@ window.LEAN_SYNTAX_DICT = [
     category: 'Punctuation & Syntax',
     short: 'Reads as "is a" (for data) or "is a proof of" (for hypotheses).',
     detail:
-      'The single colon `:` is the most important punctuation mark in Lean! For data, `a b c : ℕ` means "`a`, `b`, and `c` are natural numbers." For logic, `h₁ : a > b` means "`h₁` is a proof (evidence) that `a > b`." After `theorem name : ...`, it announces the statement we are about to prove.',
-    example: 'n : ℕ  ("n is a natural number")  |  h₁ : a > b  ("h₁ proves a > b")'
+      'The single colon `:` is the most important punctuation mark in Lean! For data, `a b c : ℝ` means "`a`, `b`, and `c` are real numbers." For logic, `h₁ : a > b` means "`h₁` is a proof (evidence) that `a > b`." After `theorem name : ...`, it announces the statement we are about to prove.',
+    example: 'a b c : ℝ  ("real numbers")  |  h₁ : a > b  ("h₁ proves a > b")'
   },
   {
     key: 'coloneq',
@@ -43,8 +43,8 @@ window.LEAN_SYNTAX_DICT = [
     category: 'Punctuation & Syntax',
     short: 'After ∀ or ∃, separates the declared variables from the claim about them; inside ⟨…⟩, separates bundled items.',
     detail:
-      'Newcomers often wonder what `,` means in `∀ a b c : ℕ, a > b → ...`! Right after `∀` or `∃`, the comma simply means "…it holds that…" or "…such that…" — it marks the end of the variable list and the start of the mathematical statement. Inside angle brackets `⟨p, q, hcop, hsq⟩`, commas separate the pieces of a bundle/tuple.',
-    example: '∀ a b c : ℕ, a > b → ...   →   "For all natural a, b, c, it holds that…"'
+      'Right after `∀` or `∃`, the comma `,` means "…it holds that…" or "…such that…" — it marks the end of the variable list and the start of the mathematical statement. Inside angle brackets `⟨h₁, h₂⟩` or `⟨p, q, hcop, hsq⟩`, commas separate the pieces of a bundle/tuple.',
+    example: '∀ a b c : ℝ, (a > b ∧ b > c) → a > c'
   },
   {
     key: 'arrow',
@@ -83,8 +83,8 @@ window.LEAN_SYNTAX_DICT = [
     category: 'Punctuation & Syntax',
     short: 'Packs or unpacks a compound proof (`∃`, `∧`, or `∣`) as a tuple of pieces.',
     detail:
-      'To PROVE an existential `∃ x, P x` (or divisibility `2 ∣ p`), hand Lean `⟨witness, proof⟩`. To USE an existential or `∧` hypothesis, unpack it with `rcases` or `rintro ⟨p, q, hcop, hsq⟩`.',
-    example: '⟨q * q, hsq⟩ proves 2 ∣ p * p  (witness q*q, equation hsq)'
+      'To PROVE an existential `∃ x, P x` (or divisibility `2 ∣ p`), hand Lean `⟨witness, proof⟩`. To USE an existential or `∧` hypothesis, unpack it with `rcases h with ⟨h₁, h₂⟩` or `rintro ⟨p, q, hcop, hsq⟩`.',
+    example: 'rcases h with ⟨h₁, h₂⟩   |   ⟨q * q, hsq⟩ proves 2 ∣ p * p'
   },
   {
     key: 'leftarrow',
@@ -101,7 +101,7 @@ window.LEAN_SYNTAX_DICT = [
     symbol: '{x : T // P}',
     name: 'Subtype Braces ("subset satisfying P")',
     category: 'Punctuation & Syntax',
-    short: 'Builds the type of all values `x` of type `T` that come with a proof of `P x`.',
+    short: 'The `//` divider builds the type of all values `x : T` paired with a proof of `P x`.',
     detail:
       'In Lean, `{x : ℝ // Irrational x}` is the type of irrational numbers: each element is a pair consisting of a real number `x : ℝ` bundled with a proof that `Irrational x` holds.',
     example: '{x : ℝ // Irrational x}  =  the set of all irrational real numbers'
@@ -123,7 +123,7 @@ window.LEAN_SYNTAX_DICT = [
     category: 'Punctuation & Syntax',
     short: 'Lean calls functions with SPACES, not parentheses: `f x y` means `f(x, y)`.',
     detail:
-      'Unlike Python or JavaScript, you write `sumTo n` instead of `sumTo(n)`, and `Nat.lt_trans h₂ h₁` instead of `Nat.lt_trans(h₂, h₁)`. Parentheses are only needed to group compound expressions like `sumTo (k + 1)` or `2 * (q * q)`.',
+      'Unlike Python or JavaScript, you write `sumTo n` instead of `sumTo(n)`, and `lt_trans h₂ h₁` instead of `lt_trans(h₂, h₁)`. Parentheses are only needed to group compound expressions like `sumTo (k + 1)` or `2 * (q * q)`.',
     example: 'f k k  means  (f(k))(k)   — the k-th bit of the k-th sequence!'
   },
   {
@@ -137,16 +137,98 @@ window.LEAN_SYNTAX_DICT = [
     example: '-- In Lean, `a > b` is syntactic sugar for `b < a`.'
   },
 
+  /* --- KEYWORDS --- */
+  {
+    key: 'theorem',
+    symbol: 'theorem',
+    name: 'Theorem Declaration (`theorem`)',
+    category: 'Keywords',
+    short: 'Declares a named mathematical claim that Lean\'s kernel must verify.',
+    detail:
+      '`theorem name : Statement := by ...` introduces a mathematical proposition and checks that the proof after `:=` genuinely establishes it with zero logical gaps.',
+    example: 'theorem gt_trans_demo : ∀ a b c : ℝ, (a > b ∧ b > c) → a > c := by'
+  },
+  {
+    key: 'lemma',
+    symbol: 'lemma',
+    name: 'Helper Theorem (`lemma`)',
+    category: 'Keywords',
+    short: 'A stepping-stone theorem proved separately so larger proofs stay clean.',
+    detail:
+      'In Mathlib/Lean, `lemma` works just like `theorem`, signaling to human readers that it is a reusable helper result (such as `even_of_sq_even`) supporting a main theorem.',
+    example: 'lemma even_of_sq_even {n : ℕ} (h : 2 ∣ n * n) : 2 ∣ n'
+  },
+  {
+    key: 'def',
+    symbol: 'def',
+    name: 'Definition (`def`)',
+    category: 'Keywords',
+    short: 'Defines a computable function or value (like `sumTo : ℕ → ℕ`).',
+    detail:
+      'Unlike `theorem` (which proves a proposition), `def` creates executable data or functions that Lean can both run AND reason about inside proofs.',
+    example: 'def sumTo : ℕ → ℕ | 0 => 0 | n + 1 => sumTo n + (n + 1)'
+  },
+  {
+    key: 'by',
+    symbol: 'by',
+    name: 'Enter Tactic Mode (`by`)',
+    category: 'Keywords',
+    short: 'Switches Lean from writing a single proof expression into step-by-step tactic mode.',
+    detail:
+      'Right after `:= by`, each indented line is a **tactic** that transforms the open goal(s) in the Infoview until zero goals remain. You can also write tiny inline tactic blocks like `(by decide)`.',
+    example: 'theorem demo : ... := by   |   (by decide)'
+  },
+  {
+    key: 'with',
+    symbol: 'with',
+    name: 'Pattern / Branch Introducer (`with`)',
+    category: 'Keywords',
+    short: 'Names the variables or branches produced by `induction` or `rcases`.',
+    detail:
+      'In `rcases h with ⟨h₁, h₂⟩`, `with` specifies what names to give the unpacked pieces. In `induction n with`, `with` introduces the `| zero =>` and `| succ k ih =>` branches.',
+    example: 'rcases h with ⟨h₁, h₂⟩   |   induction n with'
+  },
+  {
+    key: 'fun',
+    symbol: 'fun',
+    name: 'Anonymous Function (`fun … => …`)',
+    category: 'Keywords',
+    short: 'Creates an inline (lambda) function without needing a separate `def`.',
+    detail:
+      '`fun n => !(f n n)` means "the function that takes an input `n` and outputs `!(f n n)`" (the same idea as `n => ...` in JavaScript or `lambda n: ...` in Python).',
+    example: 'let d : ℕ → Bool := fun n => !(f n n)'
+  },
+  {
+    key: 'let',
+    symbol: 'let',
+    name: 'Transparent Local Definition (`let`)',
+    category: 'Keywords',
+    short: 'Defines a local helper value whose exact formula Lean remembers so you can unfold it later.',
+    detail:
+      'Unlike `have` (which only remembers a fact\'s *type* and hides its proof), `let` keeps the definition transparent in the context so `dsimp [d]` can unfold `d k` back into `!(f k k)`!',
+    example: 'let d : ℕ → Bool := fun n => !(f n n)'
+  },
+  {
+    key: 'at',
+    symbol: 'at',
+    name: 'Target Selector (`at`)',
+    category: 'Keywords',
+    short: 'Applies a tactic (`rw`, `dsimp`, `simp`) inside a specific hypothesis instead of the goal `⊢`.',
+    detail:
+      'By default, `rw [hcop]` tries to rewrite the goal `⊢`. Adding `at hgcd` tells Lean to rewrite inside the existing hypothesis `hgcd` instead!',
+    example: 'rw [hcop] at hgcd   |   dsimp [d] at hdiag'
+  },
+
   /* --- NUMBER SETS & TYPES --- */
   {
     key: 'Nat',
-    symbol: 'ℕ',
-    name: 'Natural Numbers (`Nat`)',
+    symbol: 'ℕ / Nat',
+    name: 'Natural Numbers (`ℕ` / `Nat`)',
     category: 'Number Sets & Types',
     short: 'Non-negative whole numbers `{0, 1, 2, 3, …}` (note: 0 IS included!).',
     detail:
-      'The blackboard-bold `ℕ` (or `Nat`) is built inductively from `0` (`zero`) and `+ 1` (`succ`). That\'s why `induction n` always splits a proof on `ℕ` into `zero` and `succ k`!',
-    example: 'a b c : ℕ   →   "a, b, and c are natural numbers (0, 1, 2, …)"'
+      'The blackboard-bold `ℕ` (and namespace `Nat`, e.g., `Nat.gcd`, `Nat.mul_add`) represents natural numbers built inductively from `0` (`zero`) and `+ 1` (`succ`). That\'s why `induction n` always splits a proof on `ℕ` into `zero` and `succ k`!',
+    example: 'n : ℕ   |   Nat.gcd p q = 1'
   },
   {
     key: 'Rat',
@@ -166,7 +248,7 @@ window.LEAN_SYNTAX_DICT = [
     short: 'Every point on the continuous number line—all rationals PLUS all irrationals (`√2, π, e`).',
     detail:
       'Blackboard-bold `ℝ` is strictly larger than `ℕ` and `ℚ` (Cantor\'s theorem proves `¬ Countable ℝ`). Every real number is either rational or irrational.',
-    example: 'hR : ¬ Countable ℝ   →   "The real numbers CANNOT be listed by ℕ"'
+    example: 'a b c : ℝ   |   hR : ¬ Countable ℝ'
   },
   {
     key: 'Bool',
@@ -188,6 +270,46 @@ window.LEAN_SYNTAX_DICT = [
       'When your goal becomes `⊢ False`, Lean is asking you to derive a contradiction from your current assumptions (like `2 ∣ 1`, or `true = false`). Proving `False` shows your assumptions cannot all be true!',
     example: '⊢ False   →   "Show that our current hypotheses contradict each other!"'
   },
+  {
+    key: 'Countable',
+    symbol: 'Countable',
+    name: 'Countable Set/Type (`Countable`)',
+    category: 'Number Sets & Types',
+    short: 'Says all elements of a type can be numbered by `ℕ` (`0, 1, 2, …`) without missing any.',
+    detail:
+      'A type `α` is `Countable` if it is finite or can be listed in an infinite sequence indexed by `ℕ` (there is an injection `α ↪ ℕ`). Saying `¬ Countable ℝ` means `ℝ` is **uncountable** (strictly bigger than `ℕ`).',
+    example: 'Countable ℚ   (true)   |   ¬ Countable ℝ   (Cantor\'s theorem)'
+  },
+  {
+    key: 'Irrational',
+    symbol: 'Irrational',
+    name: 'Irrational Predicate (`Irrational x`)',
+    category: 'Number Sets & Types',
+    short: 'States that the real number `x : ℝ` is NOT equal to any rational number `q : ℚ`.',
+    detail:
+      'In Mathlib, `Irrational x` means `x ∉ Set.range ((↑) : ℚ → ℝ)` — there is no fraction `q : ℚ` equal to `x`. Examples include `√2`, `π`, and `e`.',
+    example: '{x : ℝ // Irrational x}   =   the subtype of all irrational reals'
+  },
+  {
+    key: 'Function',
+    symbol: 'Function',
+    name: 'Function Namespace (`Function`)',
+    category: 'Number Sets & Types',
+    short: 'Standard library namespace holding properties of functions, like `Function.Surjective`.',
+    detail:
+      'Lean groups reusable definitions about functions under the `Function` namespace (`Function.Surjective`, `Function.Injective`, `Function.Bijective`, etc.).',
+    example: 'Function.Surjective f'
+  },
+  {
+    key: 'Surjective',
+    symbol: 'Surjective',
+    name: 'Surjective / Onto (`Function.Surjective f`)',
+    category: 'Number Sets & Types',
+    short: 'Means `f` hits EVERY possible output: `∀ y, ∃ k, f k = y`.',
+    detail:
+      'If `f : ℕ → (ℕ → Bool)` were surjective, then for EVERY infinite bit-string `y` (including our diagonal rebel `d`!), there would have to be some row `k : ℕ` where `f k = y`.',
+    example: '¬ Function.Surjective f   →   "f always misses at least one sequence!"'
+  },
 
   /* --- LOGIC & MATH SYMBOLS --- */
   {
@@ -197,8 +319,8 @@ window.LEAN_SYNTAX_DICT = [
     category: 'Logic & Math',
     short: 'Upside-down A: "for every choice of…".',
     detail:
-      '`∀ a b c : ℕ, P` claims `P` holds for ALL natural numbers `a, b, c`, not just one example. In tactic mode, `intro a b c` peels `∀` off the goal and puts arbitrary `a b c : ℕ` into your context.',
-    example: '∀ a b c : ℕ, a > b → b > c → a > c'
+      '`∀ a b c : ℝ, P` claims `P` holds for ALL real numbers `a, b, c`, not just one example. In tactic mode, `intro a b c` peels `∀` off the goal and puts arbitrary `a b c : ℝ` into your context.',
+    example: '∀ a b c : ℝ, (a > b ∧ b > c) → a > c'
   },
   {
     key: 'exists',
@@ -227,8 +349,8 @@ window.LEAN_SYNTAX_DICT = [
     category: 'Logic & Math',
     short: '"Both the left statement AND the right statement are true."',
     detail:
-      'A proof of `P ∧ Q` is a pair `⟨hp, hq⟩`. Unpack an `∧` hypothesis with `rcases` or `rintro ⟨h1, h2⟩`.',
-    example: 'Nat.gcd p q = 1 ∧ p * p = 2 * (q * q)'
+      'A proof of `P ∧ Q` is a pair `⟨hp, hq⟩`. Unpack an `∧` hypothesis into two separate facts using `rcases h with ⟨h₁, h₂⟩` or `rintro ⟨h₁, h₂⟩`.',
+    example: '(a > b ∧ b > c) → a > c   |   Nat.gcd p q = 1 ∧ p * p = 2 * (q * q)'
   },
   {
     key: 'dvd',
@@ -251,66 +373,186 @@ window.LEAN_SYNTAX_DICT = [
     example: 'Countable (ℚ ⊕ {x : ℝ // Irrational x})'
   },
 
-  /* --- CORE TACTICS --- */
+  /* --- INDIVIDUAL TACTICS (1-to-1 EXACT MATCHES) --- */
   {
     key: 'intro',
-    symbol: 'intro / rintro',
-    name: 'Introduce Hypotheses',
+    symbol: 'intro',
+    name: 'Introduce Hypotheses (`intro`)',
     category: 'Tactics',
-    short: 'Moves `∀` variables or `→` premises from the goal into your local context.',
+    short: 'Moves `∀` variables or `→` premises from the front of the goal into your local context.',
     detail:
-      '`intro x` handles one step at a time; `rintro ⟨p, q, h1, h2⟩` introduces AND unpacks `∃`/`∧` in a single line!',
-    example: 'intro a b c   |   rintro ⟨p, q, hcop, hsq⟩'
+      'When your goal starts with `∀ x, ...` or `P → ...`, `intro` peels off that outer variable or assumption and places it above the line as a named item you can use.',
+    example: 'intro a b c   |   intro h   |   intro hSurj'
+  },
+  {
+    key: 'rintro',
+    symbol: 'rintro',
+    name: 'Recursive Intro & Unpack (`rintro`)',
+    category: 'Tactics',
+    short: 'Shortcut combining `intro` + `rcases`: introduces an assumption AND immediately unpacks `∃` / `∧`.',
+    detail:
+      'On `¬ ∃ p q, gcd p q = 1 ∧ p² = 2q²`, `rintro ⟨p, q, hcop, hsq⟩` assumes the existential and splits all four pieces into your local context in one single line!',
+    example: 'rintro ⟨p, q, hcop, hsq⟩'
+  },
+  {
+    key: 'change',
+    symbol: 'change',
+    name: 'Replace With Definitionally Equal Goal (`change`)',
+    category: 'Tactics',
+    short: 'Swaps the goal `⊢` for a different way of writing the EXACT same thing by definition.',
+    detail:
+      'In Lean, `a > c` is literally defined as `c < a`. `change c < a` asks Lean to verify that `a > c` and `c < a` are definitionally identical (no proof needed!) and display the goal as `c < a`.',
+    example: 'change c < a   (rewrites `⊢ a > c` to `⊢ c < a`)'
   },
   {
     key: 'apply',
-    symbol: 'apply / exact',
-    name: 'Match Lemmas Backward / Directly',
+    symbol: 'apply',
+    name: 'Backward Reasoning (`apply`)',
     category: 'Tactics',
-    short: '`apply` reduces the goal using a lemma\'s conclusion; `exact` closes the goal immediately.',
+    short: 'Matches a lemma\'s conclusion against your goal, leaving its remaining premises as new goals.',
     detail:
-      'If a lemma says `A → B` and your goal is `⊢ B`, `apply` replaces your goal with `⊢ A`. Once a hypothesis matches `⊢` verbatim, `exact h` finishes the goal.',
-    example: 'apply lt_trans h₂   |   exact h₁'
+      'If a lemma says `b < a → c < a` (like `lt_trans h₂`) and your goal is `⊢ c < a`, `apply lt_trans h₂` works backward: "To prove `c < a`, it now suffices to prove `b < a`!"',
+    example: 'apply lt_trans h₂'
+  },
+  {
+    key: 'exact',
+    symbol: 'exact',
+    name: 'Close Goal Directly (`exact`)',
+    category: 'Tactics',
+    short: 'Finishes the active goal when you hand Lean a term whose type matches `⊢` verbatim.',
+    detail:
+      'Once a hypothesis (like `h₁ : b < a`) or function call (like `hR hR_count : False`) already has the exact type of the goal `⊢`, `exact` closes that goal completely!',
+    example: 'exact h₁   |   exact hR hR_count'
   },
   {
     key: 'induction',
     symbol: 'induction',
-    name: 'Structural Induction',
+    name: 'Structural Induction (`induction`)',
     category: 'Tactics',
     short: 'Splits a goal on `ℕ` into Base Case (`zero`) and Inductive Step (`succ k ih`).',
     detail:
-      'Creates two separate open goals in the Infoview! In `case succ`, Lean hands you the inductive hypothesis `ih` stating the theorem already holds for `k`.',
+      'Creates two separate open goals in the Infoview! In `case succ`, Lean automatically hands you the inductive hypothesis `ih` stating the theorem already holds for `k`.',
     example: 'induction n with | zero => ... | succ k ih => ...'
   },
   {
-    key: 'rw',
-    symbol: 'rw / simp',
-    name: 'Rewrite & Simplify',
+    key: 'rfl',
+    symbol: 'rfl',
+    name: 'Reflexivity (`rfl`)',
     category: 'Tactics',
-    short: '`rw [h]` substitutes equals for equals; `simp only [f]` unfolds a definition.',
+    short: 'Closes an equality goal `A = B` whenever both sides compute to the exact same value.',
     detail:
-      'Use `rw [h]` to rewrite inside the goal `⊢`, `rw [h] at h2` to rewrite inside another hypothesis `h2`, and `rw [← h]` to rewrite right-to-left.',
-    example: 'rw [ih]   |   rw [hcop] at hgcd   |   simp only [sumTo]'
+      '`rfl` stands for "reflexivity of equality" (`x = x`). Lean actually evaluates computable definitions like `sumTo 0` inside the kernel, sees `0 = 0`, and closes the goal!',
+    example: '| zero => rfl'
+  },
+  {
+    key: 'simp',
+    symbol: 'simp',
+    name: 'Simplifier (`simp`)',
+    category: 'Tactics',
+    short: 'Repeatedly simplifies expressions using definitions and rewrite rules.',
+    detail:
+      'Used as `simp only [sumTo]` to unfold ONLY the listed definition (`sumTo (k + 1) → sumTo k + (k + 1)`) without making unexpected extra changes.',
+    example: 'simp only [sumTo]'
+  },
+  {
+    key: 'only',
+    symbol: 'only',
+    name: 'Restrict Simplifier (`only`)',
+    category: 'Tactics',
+    short: 'Modifier for `simp` telling Lean to use ONLY the exact lemmas listed in `[...]`.',
+    detail:
+      'Plain `simp` applies hundreds of built-in simplification lemmas automatically. Writing `simp only [sumTo]` keeps the step surgical and transparent so you see exactly one rule fire.',
+    example: 'simp only [sumTo]'
+  },
+  {
+    key: 'rw',
+    symbol: 'rw',
+    name: 'Rewrite Equality (`rw`)',
+    category: 'Tactics',
+    short: 'Given an equality `h : A = B`, replaces `A` with `B` in the goal (or in a hypothesis via `at`).',
+    detail:
+      'Use `rw [h]` to replace left-to-right, `rw [← h]` to replace right-to-left, and `rw [h] at h2` to rewrite inside hypothesis `h2` instead of the goal `⊢`.',
+    example: 'rw [ih]   |   rw [← hsq, hk]   |   rw [hcop] at hgcd'
+  },
+  {
+    key: 'ring',
+    symbol: 'ring',
+    name: 'Polynomial Algebra Solver (`ring`)',
+    category: 'Tactics',
+    short: 'Automatically proves polynomial identities using addition/multiplication laws.',
+    detail:
+      'Expands and normalizes both sides using commutativity, associativity, and distributivity—closing equations like `k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 2)` in one word!',
+    example: 'ring'
   },
   {
     key: 'have',
-    symbol: 'have / let / rcases',
-    name: 'Build & Unpack Stepping Stones',
+    symbol: 'have',
+    name: 'Intermediate Fact (`have`)',
     category: 'Tactics',
-    short: '`have` proves a new fact; `let` defines a transparent local helper; `rcases` unpacks `∃`/`∣`.',
+    short: 'Proves a new stepping-stone claim and adds it as a hypothesis in your local context.',
     detail:
-      'Use `have` to add intermediate theorems to your context, `let` when you still need Lean to see inside a definition (like Cantor\'s `d`), and `rcases` to pull witnesses out of `∃` or `∣`.',
-    example: 'have hp : 2 ∣ p := even_of_sq_even hp2   |   rcases hp with ⟨k, hk⟩'
+      '`have hp : 2 ∣ p := ...` lets you build big proofs in readable human-sized stages without losing track of your main goal `⊢`.',
+    example: 'have hp : 2 ∣ p := even_of_sq_even hp2'
   },
   {
-    key: 'automation',
-    symbol: 'rfl / ring / omega',
-    name: 'Built-in Automation Tactics',
+    key: 'rcases',
+    symbol: 'rcases',
+    name: 'Destructure / Unpack (`rcases`)',
     category: 'Tactics',
-    short: '`rfl` = identical by definition; `ring` = polynomial algebra; `omega` = linear arithmetic.',
+    short: 'Splits a compound hypothesis (`∧`, `∃`, or `∣`) into its separate pieces.',
     detail:
-      'Lean\'s automation saves tedious boilerplate while still producing a 100% kernel-checked proof! `rfl` closes `A = A`, `ring` closes polynomial identities, and `omega` solves linear inequalities & contradictions like `2 ∣ 1`.',
-    example: 'rfl   |   ring   |   omega'
+      'Unpacks `h : A ∧ B` into `h₁ : A` and `h₂ : B`, or unpacks `hp : 2 ∣ p` (which is `∃ k, p = 2 * k`) into `k : ℕ` and `hk : p = 2 * k`!',
+    example: 'rcases h with ⟨h₁, h₂⟩   |   rcases hp with ⟨k, hk⟩'
+  },
+  {
+    key: 'decide',
+    symbol: 'decide',
+    name: 'Decidable Computation (`decide`)',
+    category: 'Tactics',
+    short: 'Proves concrete true/false facts (like `0 < 2`) by simply computing the answer!',
+    detail:
+      'For concrete, computable statements with no unknown variables (such as `0 < 2` or `2 + 2 = 4`), `decide` runs Lean\'s decision procedure and hands back a verified proof.',
+    example: 'Nat.eq_of_mul_eq_mul_left (by decide) h1'
+  },
+  {
+    key: 'omega',
+    symbol: 'omega',
+    name: 'Linear Arithmetic Solver (`omega`)',
+    category: 'Tactics',
+    short: 'Automatically solves linear arithmetic over `ℕ`/`ℤ` and spots impossible facts like `2 ∣ 1`.',
+    detail:
+      'Built into Lean 4 core! `omega` handles linear equations, inequalities, remainders, and linear divisibility contradictions—closing `⊢ False` immediately from `hgcd : 2 ∣ 1`.',
+    example: 'omega   (closes `⊢ False` from `hgcd : 2 ∣ 1`)'
+  },
+  {
+    key: 'dsimp',
+    symbol: 'dsimp',
+    name: 'Definitional Simplify (`dsimp`)',
+    category: 'Tactics',
+    short: 'Unfolds local `let` definitions and simplifies beta-reductions purely by definition.',
+    detail:
+      'Given `let d := fun n => !(f n n)`, running `dsimp [d] at hdiag` replaces `d k` inside `hdiag` with its exact definition `!(f k k)`.',
+    example: 'dsimp [d] at hdiag'
+  },
+  {
+    key: 'cases',
+    symbol: 'cases',
+    name: 'Case Split (`cases`)',
+    category: 'Tactics',
+    short: 'Splits the proof into one subgoal for each possible value of an expression (e.g., `true` vs `false`).',
+    detail:
+      'On a boolean `f k k : Bool`, `cases f k k` creates two branches: one where `f k k = false` and one where `f k k = true` (similar to `induction`, but without an inductive hypothesis).',
+    example: 'cases f k k <;> contradiction'
+  },
+  {
+    key: 'contradiction',
+    symbol: 'contradiction',
+    name: 'Close Direct Contradiction (`contradiction`)',
+    category: 'Tactics',
+    short: 'Closes any goal when your hypotheses contain an obvious impossibility like `true = false`.',
+    detail:
+      'Searches the local context for a false equality (e.g., `true = false` or `false = true`) or opposing hypotheses (`h : P` and `hn : ¬ P`) and immediately discharges the goal.',
+    example: 'cases f k k <;> contradiction'
   }
 ];
 
